@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vamo' pa la playa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0078d7 0%, #005a9e 45%, #87CEEB 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sun {
+      position: absolute;
+      top: 30px;
+      right: 80px;
+      width: 90px;
+      height: 90px;
+      background: radial-gradient(circle, #FFE066 60%, rgba(255,220,50,0) 100%);
+      border-radius: 50%;
+      opacity: 0.85;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50%       { transform: scale(1.07); opacity: 1; }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50px;
+    }
+    .cloud1 { top: 55px; left: 60px;  width: 120px; height: 36px; }
+    .cloud2 { top: 80px; left: 130px; width: 80px;  height: 24px; opacity: 0.6; }
+    .cloud3 { top: 40px; right: 190px; width: 100px; height: 30px; opacity: 0.5; }
+
+    .wave-wrap {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 100px;
+      overflow: hidden;
+    }
+
+    .wave-svg {
+      width: 200%;
+      height: 100%;
+      animation: wave 5s linear infinite;
+    }
+
+    @keyframes wave {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .palms {
+      position: absolute;
+      bottom: 0;
+      font-size: 64px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .palm-left  { left: 10px; }
+    .palm-right { right: 10px; transform: scaleX(-1); }
+
+    .win-dialog {
+      width: 440px;
+      border-radius: 8px 8px 6px 6px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px #0040B0,
+        0 4px 32px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+      position: relative;
+      z-index: 10;
+      animation: popIn 0.25s cubic-bezier(.3,1.4,.5,1) both;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .titlebar {
+      background: linear-gradient(180deg,
+        #60AAFF 0%, #2A80F0 18%, #1260D3 55%, #125BD1 75%, #1A6FDF 100%);
+      padding: 5px 7px 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: default;
+      user-select: none;
+    }
+
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-icon { font-size: 15px; line-height: 1; }
+
+    .title-text {
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+      letter-spacing: 0.3px;
+    }
+
+    .tbtn-row { display: flex; gap: 2px; }
+
+    .tbtn {
+      width: 22px; height: 22px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.35);
+      font-size: 11px; font-weight: 700;
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+      background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+      transition: background 0.1s;
+    }
+    .tbtn:hover { background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.15)); }
+    .tbtn-close { background: linear-gradient(180deg, #EE6650, #C03020); border-color: #8B1A0A; }
+    .tbtn-close:hover { background: linear-gradient(180deg, #F08070, #D04030); }
+
+    .dialog-body {
+      background: #ECE9D8;
+      padding: 18px 18px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-height: 110px;
+    }
+
+    .warn-icon-wrap {
+      flex-shrink: 0;
+      width: 44px; height: 44px;
+      margin-top: 2px;
+    }
+
+    /* ── Transición del texto ── */
+    .message-text {
+      flex: 1;
+      font-size: 13.5px;
+      color: #111;
+      line-height: 1.65;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      transition: opacity 0.18s ease;
+    }
+
+    .message-text.fading {
+      opacity: 0;
+    }
+
+    .final-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      background: #ECE9D8;
+      padding: 18px 20px 14px;
+      text-align: center;
+      gap: 8px;
+      min-height: 130px;
+    }
+
+    .final-emoji-row { font-size: 30px; letter-spacing: 5px; animation: bounceIn 0.5s ease; }
+
+    @keyframes bounceIn {
+      0%   { transform: translateY(-12px); opacity: 0; }
+      60%  { transform: translateY(3px); }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .final-title  { font-size: 14px; font-weight: 700; color: #0044CC; margin-top: 4px; }
+    .final-body   { font-size: 12.5px; color: #333; line-height: 1.6; }
+    .final-credit { font-size: 11px; color: #888; margin-top: 4px; }
+
+    .prog-wrap {
+      background: #ECE9D8;
+      padding: 2px 18px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prog-track {
+      flex: 1;
+      height: 6px;
+      background: #bbb;
+      border-radius: 3px;
+      border: 1px solid #999;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2E8BEF, #125BD1);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .prog-label {
+      font-size: 11px;
+      color: #666;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .dialog-footer {
+      background: #D4D0C8;
+      border-top: 1px solid #B0ACA0;
+      padding: 9px 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .win-btn {
+      padding: 4px 20px;
+      font-size: 12px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(180deg, #F5F4EE 0%, #DCDAD2 100%);
+      border: 1px solid #888;
+      border-radius: 3px;
+      cursor: pointer;
+      color: #111;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 1px 1px 2px rgba(0,0,0,0.18);
+      min-width: 75px;
+      transition: background 0.08s, transform 0.05s;
+    }
+    .win-btn:hover  { background: linear-gradient(180deg, #EAF3FF, #C5DCFF); border-color: #2E8BEF; }
+    .win-btn:active { background: linear-gradient(180deg, #CDDEFF, #A8C5FF); transform: translateY(1px); }
+    .win-btn-default { border: 2px solid #2E8BEF; }
+
+    .audio-bar {
+      background: #D4D0C8;
+      border-top: 1px solid #B0ACA0;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audio-bar audio {
+      flex: 1;
+      height: 28px;
+    }
+
+    .audio-label {
+      font-size: 11px;
+      color: #555;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sun"></div>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+  <div class="palms palm-left">🌴</div>
+  <div class="palms palm-right">🌴</div>
+  <div class="wave-wrap">
+    <svg class="wave-svg" viewBox="0 0 1440 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,50 C180,90 360,10 540,50 C720,90 900,10 1080,50 C1260,90 1440,10 1440,50 L1440,100 L0,100 Z"
+            fill="rgba(255,255,255,0.18)" />
+      <path d="M0,65 C200,30 400,90 600,65 C800,30 1000,90 1200,65 C1350,40 1440,70 1440,65 L1440,100 L0,100 Z"
+            fill="rgba(255,255,255,0.1)" />
+    </svg>
+  </div>
+
+  <div class="win-dialog" id="dialog">
+
+    <div class="titlebar">
+      <div class="title-left">
+        <span class="title-icon">🏖️</span>
+        <span class="title-text">VAMOS PA' LA PLAYA</span>
+      </div>
+      <div class="tbtn-row">
+        <div class="tbtn">—</div>
+        <div class="tbtn">□</div>
+        <div class="tbtn tbtn-close">✕</div>
+      </div>
+    </div>
+
+    <div class="dialog-body" id="main-body">
+      <div class="warn-icon-wrap">
+        <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+          <polygon points="22,4 42,40 2,40" fill="#FFD700" stroke="#CC8800" stroke-width="1.5"/>
+          <text x="22" y="35" text-anchor="middle" font-size="20" font-weight="bold" fill="#222" font-family="Segoe UI,sans-serif">!</text>
+        </svg>
+      </div>
+      <div class="message-text" id="lyric-text"></div>
+    </div>
+
+    <div class="final-screen" id="final-screen">
+      <div class="final-emoji-row">🌊🏄‍♂️🌴☀️🦀</div>
+      <div class="final-title">¡Llegaste a la playa, fren'!</div>
+      <div class="final-body">
+        Pasaste el retén, llegaste con la banda<br>
+        y el sol te estaba esperando.<br>
+        <strong style="color:#0044CC;">¡El que no quiere venir, pues que no vaya!</strong>
+      </div>
+    </div>
+
+    <div class="prog-wrap" id="prog-wrap">
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+      <span class="prog-label" id="prog-label">1 / 18</span>
+    </div>
+
+    <div class="audio-bar">
+      <span class="audio-label">🎵 Vamo' pa la playa</span>
+      <audio controls autoplay loop>
+        <source src="cancion.mp3" type="audio/mpeg" />
+        Tu navegador no soporta audio.
+      </audio>
+    </div>
+
+    <div class="dialog-footer">
+      <button class="win-btn" id="replay-btn" style="display:none" onclick="replay()">↺ Repetir</button>
+      <button class="win-btn win-btn-default" id="ok-btn" onclick="nextLine()">Aceptar</button>
+    </div>
+
+  </div>
+
+  <script>
+    const lyrics = [
+      "Diez de la noche,\nme acuesto a dormir",
+      "Para por la mañana\nver el sol salir",
+      "Amaneció, buen sol, más na' que pedir",
+      "Choteo a Demolition, Stan y Tommy Real",
+      "Vamo' pa la playa\na pasarla bien chill",
+      "Como a la' nueve creo que\n'tá bien pa' partir",
+      "Llamé a un par de compa'\npa' ver si quieren venir",
+      "La banda se puso más big",
+      "Salimos — y no' fuimo'\njunto' pa la playa, fren'",
+      "Pero de repente\nhabía un retén",
+      "Bajé la velocidad\ny el volumen",
+      "Tengo mi licencia\nasí que to' 'tá bien",
+      "\"Cédula, licencia y papeles\"",
+      "Cómo no, oficial, aquí tiene",
+      "\"¿Adónde van y de dónde vienen?\"",
+      "Somos de Colón y...",
+      "Vamo' pa' la playa a pasarla bien con lo' fren'\nY si tú quiere' venir, pue' ven tú también",
+      "Playa, ya tengo mi shor' y mi toalla\nY el que no quiere venir, pues que no vaya"
+    ];
+
+    let current = 0;
+
+    function updateDisplay() {
+      const el = document.getElementById('lyric-text');
+      const pct = Math.round(((current + 1) / lyrics.length) * 100);
+      document.getElementById('prog-fill').style.width = pct + '%';
+      document.getElementById('prog-label').textContent = (current + 1) + ' / ' + lyrics.length;
+
+      // Fade out → cambia texto → fade in
+      el.classList.add('fading');
+      setTimeout(() => {
+        el.innerHTML = lyrics[current].replace(/\n/g, '<br>');
+        el.classList.remove('fading');
+      }, 180);
+    }
+
+    function nextLine() {
+      current++;
+      if (current >= lyrics.length) {
+        showFinal();
+        return;
+      }
+      updateDisplay();
+    }
+
+    function showFinal() {
+      document.getElementById('main-body').style.display  = 'none';
+      document.getElementById('prog-wrap').style.display  = 'none';
+      document.getElementById('final-screen').style.display = 'flex';
+      document.getElementById('ok-btn').textContent  = '¡Dale!';
+      document.getElementById('ok-btn').onclick = replay;
+      document.getElementById('replay-btn').style.display = 'inline-block';
+    }
+
+    function replay() {
+      current = 0;
+      document.getElementById('main-body').style.display    = 'flex';
+      document.getElementById('prog-wrap').style.display    = 'flex';
+      document.getElementById('final-screen').style.display = 'none';
+      document.getElementById('ok-btn').textContent  = 'Aceptar';
+      document.getElementById('ok-btn').onclick = nextLine;
+      document.getElementById('replay-btn').style.display   = 'none';
+      updateDisplay();
+    }
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
